@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Fútbol de barrio</title>
+<style>
+  :root{--bg:#14231a;--ink:#f3efe2;--blue:#2f6fed;--red:#e8483c;--gold:#f2c230}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden;touch-action:none}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
+  #hud{display:flex;align-items:center;gap:18px;font-size:clamp(18px,4vw,28px);font-weight:700}
+  #hud .t{font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:center}
+  .b{color:#8fb2ff}.r{color:#ff9a90}
+  canvas{max-width:100%;max-height:calc(100% - 90px);border:3px solid var(--ink);border-radius:6px;background:#2e7d3a}
+  #msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,20,14,.82);text-align:center;padding:20px}
+  #msg h1{font-size:clamp(32px,8vw,64px)}
+  button{font:inherit;font-weight:700;font-size:20px;padding:12px 28px;border:0;border-radius:6px;background:var(--gold);color:#222;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  #help{font-size:14px;opacity:.8;max-width:34ch}
+  #pad{position:fixed;left:14px;bottom:14px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);display:none}
+  #knob{position:absolute;left:45px;top:45px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
+  #kick{position:fixed;right:18px;bottom:30px;width:92px;height:92px;border-radius:50%;background:var(--gold);color:#222;font-size:17px;display:none;padding:0}
+  @media (pointer:coarse){#pad,#kick{display:block}}
+</style>
+</head>
+<body>
+<div id="hud"><span class="b">Vos</span><span class="t b" id="sa">0</span><span class="t" id="clock">1:00</span><span class="t r" id="sb">0</span><span class="r">CPU</span></div>
+<canvas id="c" width="800" height="480"></canvas>
+<div id="pad"><div id="knob"></div></div>
+<button id="kick">Patear</button>
+<div id="msg">
+  <h1 id="title">Fútbol de barrio</h1>
+  <p id="help">Mové con flechas o WASD. Espacio patea. Si tenés la pelota cerca, la empujás al correr. Partido de 60 segundos.</p>
+  <button id="go">Jugar</button>
+</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=800,H=480,GH=150,GY=(H-GH)/2; // arco
+const $=id=>document.getElementById(id);
+const keys={};let touch={x:0,y:0,kick:false};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+class P{constructor(x,y,c,hx){this.x=x;this.y=y;this.c=c;this.vx=0;this.vy=0;this.r=16;this.hx=hx;this.cd=0}}
+let me,cpu,ball,sa,sb,time,state='menu',pause=0,last=0;
+
+function reset(kickoff){
+  me.x=200;me.y=H/2;cpu.x=600;cpu.y=H/2;me.vx=me.vy=cpu.vx=cpu.vy=0;
+  ball={x:W/2,y:H/2,vx:0,vy:0,r:9};
+}
+function start(){
+  me=new P(200,H/2,'#2f6fed');cpu=new P(600,H/2,'#e8483c');
+  sa=sb=0;time=60;reset();state='play';$('msg').style.display='none';last=performance.now();
+  $('sa').textContent=0;$('sb').textContent=0;
+}
+function end(){
+  state='menu';
+  $('title').textContent=sa>sb?'¡Ganaste '+sa+' a '+sb+'!':sa<sb?'Perdiste '+sa+' a '+sb:'Empate '+sa+' a '+sb;
+  $('go').textContent='Revancha';$('msg').style.display='flex';
+}
+function kickBall(p,power,tx,ty){
+  const dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);
+  if(d<p.r+ball.r+12&&p.cd<=0){
+    let ax=tx!==undefined?tx-ball.x:dx,ay=ty!==undefined?ty-ball.y:dy,l=Math.hypot(ax,ay)||1;
+    ball.vx=ax/l*power;ball.vy=ay/l*power;p.cd=.3;
+  }
+}
+function move(p,ix,iy,dt,sp){
+  const l=Math.hypot(ix,iy)||1;
+  if(ix||iy){p.vx+=ix/l*sp*dt*6;p.vy+=iy/l*sp*dt*6}
+  p.vx*=.86;p.vy*=.86;
+  p.x=Math.min(W-p.r,Math.max(p.r,p.x+p.vx*dt));
+  p.y=Math.min(H-p.r,Math.max(p.r,p.y+p.vy*dt));
+  p.cd-=dt;
+  // empujar pelota al chocar
+  const dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy),m=p.r+ball.r;
+  if(d<m&&d>0){const nx=dx/d,ny=dy/d;ball.x=p.x+nx*m;ball.y=p.y+ny*m;
+    ball.vx+=nx*Math.hypot(p.vx,p.vy)*.5+p.vx*.25;ball.vy+=ny*Math.hypot(p.vx,p.vy)*.5+p.vy*.25}
+}
+function goal(who){
+  if(who==='me')sa++;else sb++;
+  $('sa').textContent=sa;$('sb').textContent=sb;
+  state='goal';pause=1.2;
+}
+function update(dt){
+  if(state==='goal'){pause-=dt;if(pause<=0){reset();state='play'}return}
+  if(state!=='play')return;
+  time-=dt;if(time<=0){time=0;end();return}
+  // jugador
+  let ix=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+touch.x;
+  let iy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+touch.y;
+  move(me,ix,iy,dt,60);
+  if(keys.Space||touch.kick)kickBall(me,520,W,H/2);
+  // CPU: va detrás de la pelota para empujarla hacia el arco izquierdo
+  const tx=ball.x+(ball.x>cpu.x-10?22:-30),ty=ball.y+(ball.y>H/2?10:-10);
+  let cx=tx-cpu.x,cy=ty-cpu.y,cl=Math.hypot(cx,cy)||1;
+  move(cpu,cx/cl,cy/cl,dt,46);
+  if(Math.abs(ball.x-cpu.x)<30)kickBall(cpu,430,0,H/2+(Math.random()-.5)*90);
+  // pelota
+  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  const f=Math.pow(.55,dt);ball.vx*=f;ball.vy*=f;
+  if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-.8}
+  if(ball.y>H-ball.r){ball.y=H-ball.r;ball.vy*=-.8}
+  const inGoal=ball.y>GY&&ball.y<GY+GH;
+  if(ball.x<ball.r){if(inGoal){goal('cpu');return}ball.x=ball.r;ball.vx*=-.8}
+  if(ball.x>W-ball.r){if(inGoal){goal('me');return}ball.x=W-ball.r;ball.vx*=-.8}
+  // jugadores entre sí
+  const dx=cpu.x-me.x,dy=cpu.y-me.y,d=Math.hypot(dx,dy);
+  if(d<32&&d>0){const o=(32-d)/2;me.x-=dx/d*o;me.y-=dy/d*o;cpu.x+=dx/d*o;cpu.y+=dy/d*o}
+}
+function draw(){
+  g.fillStyle='#2e7d3a';g.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#2a7335':'#318340';g.fillRect(i*100,0,100,H)}
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;
+  g.strokeRect(10,10,W-20,H-20);g.beginPath();g.moveTo(W/2,10);g.lineTo(W/2,H-10);g.stroke();
+  g.beginPath();g.arc(W/2,H/2,55,0,7);g.stroke();
+  g.strokeRect(10,H/2-90,90,180);g.strokeRect(W-100,H/2-90,90,180);
+  g.fillStyle='#fff';g.fillRect(0,GY,8,GH);g.fillRect(W-8,GY,8,GH);
+  for(const p of [me,cpu]){
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(p.x,p.y+p.r-2,p.r,6,0,0,7);g.fill();
+    g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+  }
+  g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();
+  g.strokeStyle='#222';g.lineWidth=2;g.stroke();
+  if(state==='goal'){g.fillStyle='#f2c230';g.font='bold 80px Trebuchet MS';g.textAlign='center';g.fillText('¡GOL!',W/2,H/2+25)}
+  const s=Math.ceil(time);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function loop(t){
+  const dt=Math.min(.033,(t-last)/1000||0);last=t;
+  if(me){update(dt);draw()}
+  requestAnimationFrame(loop);
+}
+// controles táctiles
+const pad=$('pad'),knob=$('knob');
+function padMove(e){
+  const r=pad.getBoundingClientRect(),t=e.touches[0];
+  let x=(t.clientX-r.left-65)/65,y=(t.clientY-r.top-65)/65,l=Math.hypot(x,y);
+  if(l>1){x/=l;y/=l}
+  touch.x=x;touch.y=y;knob.style.left=45+x*45+'px';knob.style.top=45+y*45+'px';e.preventDefault();
+}
+pad.addEventListener('touchstart',padMove);pad.addEventListener('touchmove',padMove);
+pad.addEventListener('touchend',()=>{touch.x=touch.y=0;knob.style.left=knob.style.top='45px'});
+$('kick').addEventListener('touchstart',e=>{touch.kick=true;e.preventDefault()});
+$('kick').addEventListener('touchend',()=>touch.kick=false);
+$('go').onclick=start;
+$('msg').style.display='flex';
+me=new P(200,H/2,'#2f6fed');cpu=new P(600,H/2,'#e8483c');reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
