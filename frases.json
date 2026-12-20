@@ -1,0 +1,101 @@
+{
+ "frases": {
+  "ini": [
+   "¡Arranca el partido!",
+   "¡Rueda el balón!",
+   "¡Comienza el encuentro, vamos con todo!"
+  ],
+  "gol": [
+   "¡Gooooool de {t}!",
+   "¡Golazo! ¡Marca {t}!",
+   "¡Y la mandó adentro! ¡Gol de {t}!"
+  ],
+  "tiro": [
+   "¡Dispara!",
+   "¡Remata al arco!",
+   "¡Qué disparo!",
+   "¡Cuidado, que va el tiro!"
+  ],
+  "cor": [
+   "¡Tiro de esquina!",
+   "Córner, y se viene el peligro."
+  ],
+  "met": [
+   "Saque de meta.",
+   "El arquero pone el balón en juego."
+  ],
+  "ban": [
+   "Saque de banda.",
+   "Lateral, se reanuda el juego."
+  ],
+  "fin": [
+   "¡Se acabó! ¡Final del partido!",
+   "Pita el árbitro, termina el encuentro."
+  ]
+ },
+ "equipos": {
+  "RMA": "Real Madrid",
+  "BAR": "Barcelona",
+  "ATM": "Atlético de Madrid",
+  "ATH": "Athletic Club",
+  "ALA": "Alavés",
+  "CEL": "Celta de Vigo",
+  "DEP": "Deportivo La Coruña",
+  "ELC": "Elche",
+  "ESP": "Espanyol",
+  "GET": "Getafe",
+  "LEV": "Levante",
+  "MAL": "Málaga",
+  "OSA": "Osasuna",
+  "RAC": "Racing Santander",
+  "RAY": "Rayo Vallecano",
+  "BET": "Real Betis",
+  "RSO": "Real Sociedad",
+  "SEV": "Sevilla",
+  "VAL": "Valencia",
+  "VIL": "Villarreal",
+  "COL": "Colo-Colo",
+  "UCH": "Universidad de Chile",
+  "UCA": "Universidad Católica",
+  "EVE": "Everton de Viña",
+  "COQ": "Coquimbo Unido",
+  "LIM": "Dep. Limache",
+  "SER": "Dep. La Serena",
+  "NUB": "Ñublense",
+  "CON": "Dep. Concepción",
+  "PAL": "Palestino",
+  "HUA": "Huachipato",
+  "OHI": "O'Higgins",
+  "AUD": "Audax Italiano",
+  "CBS": "Cobresal",
+  "CBL": "Cobreloa",
+  "SLQ": "San Luis de Quillota",
+  "MCI": "Man. City",
+  "LIV": "Liverpool",
+  "PSG": "PSG",
+  "BAY": "Bayern",
+  "JUV": "Juventus",
+  "ARS": "Arsenal",
+  "AVL": "Aston Villa",
+  "BOU": "Bournemouth",
+  "BRE": "Brentford",
+  "BHA": "Brighton",
+  "CHE": "Chelsea",
+  "COV": "Coventry City",
+  "CRY": "Crystal Palace",
+  "EVT": "Everton",
+  "FUL": "Fulham",
+  "HUL": "Hull City",
+  "IPS": "Ipswich Town",
+  "LEE": "Leeds United",
+  "MUN": "Man. United",
+  "NEW": "Newcastle",
+  "NFO": "Nottingham Forest",
+  "SUN": "Sunderland",
+  "TOT": "Tottenham",
+  "ARG": "Argentina",
+  "BRA": "Brasil",
+  "BOC": "Boca Juniors",
+  "RIV": "River Plate"
+ }
+}
