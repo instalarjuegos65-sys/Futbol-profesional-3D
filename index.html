@@ -21,7 +21,10 @@
   #pad{position:fixed;left:14px;bottom:14px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);display:none}
   #knob{position:absolute;left:45px;top:45px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
   #kick{position:fixed;right:18px;bottom:30px;width:92px;height:92px;border-radius:50%;background:var(--gold);color:#222;font-size:17px;display:none;padding:0}
-  @media (pointer:coarse){#pad,#kick{display:block}}
+  #run,#pass{position:fixed;width:72px;height:72px;border-radius:50%;font-size:14px;display:none;padding:0;color:#fff}
+  #run{right:24px;bottom:136px;background:var(--blue)}
+  #pass{right:124px;bottom:30px;background:var(--red)}
+  @media (pointer:coarse){#pad,#kick,#run,#pass{display:block}}
 </style>
 </head>
 <body>
@@ -29,20 +32,22 @@
 <canvas id="c" width="800" height="480"></canvas>
 <div id="pad"><div id="knob"></div></div>
 <button id="kick">Patear</button>
+<button id="run">Correr</button>
+<button id="pass">Pase</button>
 <div id="msg">
   <h1 id="title">Fútbol de barrio</h1>
-  <p id="help">Mové con flechas o WASD. Espacio patea. Si tenés la pelota cerca, la empujás al correr. Partido de 60 segundos.</p>
+  <p id="help">Flechas o WASD mueven. Espacio patea fuerte, X pasa suave, Shift corre (gasta energía). Partido de 60 segundos.</p>
   <button id="go">Jugar</button>
 </div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const W=800,H=480,GH=150,GY=(H-GH)/2; // arco
 const $=id=>document.getElementById(id);
-const keys={};let touch={x:0,y:0,kick:false};
+const keys={};let touch={x:0,y:0,kick:false,run:false,pass:false};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 
-class P{constructor(x,y,c,hx){this.x=x;this.y=y;this.c=c;this.vx=0;this.vy=0;this.r=16;this.hx=hx;this.cd=0}}
+class P{constructor(x,y,c,hx){this.x=x;this.y=y;this.c=c;this.vx=0;this.vy=0;this.r=16;this.hx=hx;this.cd=0;this.st=1}}
 let me,cpu,ball,sa,sb,time,state='menu',pause=0,last=0;
 
 function reset(kickoff){
@@ -90,8 +95,11 @@ function update(dt){
   // jugador
   let ix=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+touch.x;
   let iy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+touch.y;
-  move(me,ix,iy,dt,60);
+  const moving=ix||iy,wantRun=(keys.ShiftLeft||keys.ShiftRight||touch.run)&&moving&&me.st>0.02;
+  me.st=Math.min(1,Math.max(0,me.st+(wantRun?-0.45:0.25)*dt));
+  move(me,ix,iy,dt,wantRun?95:60);
   if(keys.Space||touch.kick)kickBall(me,520,W,H/2);
+  if(keys.KeyX||touch.pass){const l=Math.hypot(ix,iy);kickBall(me,300,l?ball.x+ix/l*100:W,l?ball.y+iy/l*100:H/2)}
   // CPU: va detrás de la pelota para empujarla hacia el arco izquierdo
   const tx=ball.x+(ball.x>cpu.x-10?22:-30),ty=ball.y+(ball.y>H/2?10:-10);
   let cx=tx-cpu.x,cy=ty-cpu.y,cl=Math.hypot(cx,cy)||1;
@@ -124,6 +132,7 @@ function draw(){
   }
   g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();
   g.strokeStyle='#222';g.lineWidth=2;g.stroke();
+  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(20,H-26,120,10);g.fillStyle=me.st>.25?'#f2c230':'#e8483c';g.fillRect(20,H-26,120*me.st,10);
   if(state==='goal'){g.fillStyle='#f2c230';g.font='bold 80px Trebuchet MS';g.textAlign='center';g.fillText('¡GOL!',W/2,H/2+25)}
   const s=Math.ceil(time);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
@@ -144,6 +153,10 @@ pad.addEventListener('touchstart',padMove);pad.addEventListener('touchmove',padM
 pad.addEventListener('touchend',()=>{touch.x=touch.y=0;knob.style.left=knob.style.top='45px'});
 $('kick').addEventListener('touchstart',e=>{touch.kick=true;e.preventDefault()});
 $('kick').addEventListener('touchend',()=>touch.kick=false);
+for(const [id,k] of [['run','run'],['pass','pass']]){
+  $(id).addEventListener('touchstart',e=>{touch[k]=true;e.preventDefault()});
+  $(id).addEventListener('touchend',()=>touch[k]=false);
+}
 $('go').onclick=start;
 $('msg').style.display='flex';
 me=new P(200,H/2,'#2f6fed');cpu=new P(600,H/2,'#e8483c');reset();
