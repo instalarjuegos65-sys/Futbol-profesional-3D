@@ -142,7 +142,7 @@ function faceTex(skin,hair,mo,ey){const key=skin+hair+mo+ey;if(!ftC[key]){const 
   x.strokeStyle='rgba(120,70,40,.55)';x.lineWidth=3;x.beginPath();x.moveTo(128,122);x.quadraticCurveTo(122,146,128,150);x.quadraticCurveTo(134,152,138,148);x.stroke();
   x.strokeStyle='#8a2a2a';x.lineWidth=4;x.lineCap='round';x.beginPath();
   if(mo==0){x.moveTo(110,170);x.quadraticCurveTo(128,184,146,170)}else if(mo==1){x.moveTo(112,172);x.quadraticCurveTo(128,178,144,172)}else{x.moveTo(110,170);x.quadraticCurveTo(128,190,146,170);x.closePath();x.fillStyle='#fff';x.fill()}
-  x.stroke()})}
+  x.stroke();if(FH)x.drawImage(FH,42,46)});ftC[key].userData.ph=!!FH}
  return ftC[key]}
 const numC={};
 function numMat(k,num,gk){const key=k.s+num+gk;if(!numC[key]){const col=gk?'#ffffff':(hx(k.s).reduce((a,b)=>a+b)/3<140?'#ffffff':'#111111');
@@ -169,6 +169,16 @@ function jerseyMat(k,gk,col){const key=(gk?'G':'')+k.s+k.pat+k.c2+col;if(!jtC[ke
   x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();x.moveTo(w/2-30,43);x.lineTo(w/2-24,32);x.lineTo(w/2-18,43);x.stroke();
   x.fillStyle='rgba(0,0,0,.08)';x.fillRect(w*.23,0,2,h);x.fillRect(w*.77,0,2,h)});
  jtC[key]=new THREE.MeshLambertMaterial({map:t})}return jtC[key]}
+// ---------- foto real: cara_jugador.png (misma carpeta que index.html) ----------
+const FOTO_EN_CABEZA=true; // pon false si solo quieres la foto en la etiqueta y no en la cabeza 3D
+let FA=null,FH=null;const FOTO=new Image();
+function prepFoto(){try{const W=FOTO.naturalWidth,H=FOTO.naturalHeight,mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+  const a=mk(128),ax=a.getContext('2d');ax.drawImage(FOTO,W*.10,H*.11,W*.80,H*.80,0,0,128,128);ax.getImageData(0,0,1,1);FA=a; // getImageData falla si el canvas está 'tainted' (file://)
+  if(FOTO_EN_CABEZA){const f=mk(170),fx=f.getContext('2d');fx.drawImage(FOTO,0,0,W,H,0,0,170,170);fx.globalCompositeOperation='destination-in';fx.save();fx.translate(85,90);fx.scale(51,68);const g=fx.createRadialGradient(0,0,.6,0,0,1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.fillRect(-2,-2,4,4);fx.restore();FH=f}
+  return true}catch(e){FA=FH=null;return false}}
+function refreshFotos(){if(S)S.all.forEach(p=>{[[p.nT,0],[p.nH,1]].forEach(([t,hi])=>{const c=t.image,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);drawTag(x,c.width,c.height,p.name,p.k.s,hi);t.needsUpdate=true})});
+ if(FH)for(const k in ftC){const t=ftC[k];if(!t.userData.ph){t.image.getContext('2d').drawImage(FH,42,46);t.userData.ph=true;t.needsUpdate=true}}}
+FOTO.onload=()=>{if(prepFoto())refreshFotos()};FOTO.src='cara_jugador.png';
 // ---------- nombres de jugadores ----------
 const NPOOL={
 ES:'García,Martínez,López,Sánchez,Pérez,Gómez,Ruiz,Hernández,Díaz,Moreno,Muñoz,Álvarez,Romero,Alonso,Gutiérrez,Navarro,Torres,Domínguez,Vázquez,Ramos,Gil,Serrano,Blanco,Molina,Morales,Ortega,Delgado,Castro,Ortiz,Rubio,Marín,Sanz,Iglesias,Medina,Cortés,Garrido,Santos,Castillo,Núñez,Prieto'.split(','),
@@ -195,13 +205,15 @@ const POOLOF=(ab,lg)=>lg=='ES'?'ES':lg=='EN'?'EN':lg=='CL'?'CL':({PSG:'FR',BAY:'
 function squad(ab,lg){if(sqC[ab])return sqC[ab];if(NREAL[ab])return sqC[ab]=NREAL[ab].split(',');
  const p=NPOOL[POOLOF(ab,lg)].slice(),r=rngS([...ab].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261));
  for(let i=p.length-1;i>0;i--){const j=(r()*(i+1))|0;[p[i],p[j]]=[p[j],p[i]]}return sqC[ab]=p.slice(0,8)}
-function mkTag(name,col,hi){return cvs(256,64,(x,w,h)=>{let fs=30;x.font='bold '+fs+'px sans-serif';while(x.measureText(name).width>190&&fs>15){fs--;x.font='bold '+fs+'px sans-serif'}
+function mkTag(name,col,hi){return cvs(256,64,(x,w,h)=>drawTag(x,w,h,name,col,hi))}
+function drawTag(x,w,h,name,col,hi){{let fs=30;x.font='bold '+fs+'px sans-serif';while(x.measureText(name).width>190&&fs>15){fs--;x.font='bold '+fs+'px sans-serif'}
  const tw=x.measureText(name).width,bw=tw+56,bx=(w-bw)/2,by=10,bh=44,r=bh/2;
  x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+bw,by,bx+bw,by+bh,r);x.arcTo(bx+bw,by+bh,bx,by+bh,r);x.arcTo(bx,by+bh,bx,by,r);x.arcTo(bx,by,bx+bw,by,r);x.closePath();
  x.fillStyle=hi?'#ffd21f':'rgba(8,12,22,.74)';x.fill();x.lineWidth=2;x.strokeStyle=hi?'#fff':'rgba(255,255,255,.4)';x.stroke();
- x.beginPath();x.arc(bx+r,by+bh/2,8,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=hi?'#222':'#fff';x.stroke();
+ if(FA){const cx=bx+r,cy=by+bh/2;x.save();x.beginPath();x.arc(cx,cy,18,0,7);x.clip();x.drawImage(FA,cx-18,cy-18,36,36);x.restore();x.beginPath();x.arc(cx,cy,18,0,7);x.lineWidth=3;x.strokeStyle=col;x.stroke();x.beginPath();x.arc(cx,cy,20,0,7);x.lineWidth=1.5;x.strokeStyle=hi?'#222':'#fff';x.stroke()}
+ else{x.beginPath();x.arc(bx+r,by+bh/2,8,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=hi?'#222':'#fff';x.stroke()}
  x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=hi?0:3;x.strokeStyle='rgba(0,0,0,.6)';if(!hi)x.strokeText(name,bx+r+14+tw/2+8,by+bh/2+1);
- x.fillStyle=hi?'#111':'#fff';x.fillText(name,bx+r+14+tw/2+8,by+bh/2+1)})}
+ x.fillStyle=hi?'#111':'#fff';x.fillText(name,bx+r+14+tw/2+8,by+bh/2+1)}}
 function mkName(k,side,i){const n=squad(k.ab,k.lg)[i]||('J'+i),tT=mkTag(n,k.s,false),tH=mkTag(n,k.s,true),
  s=new THREE.Sprite(new THREE.SpriteMaterial({map:tT,depthTest:false,depthWrite:false,transparent:true}));s.scale.set(2.5,.625,1);s.renderOrder=20;scene.add(s);return{s,t:tT,h:tH,n}}
 function mkMesh(k,gk,num){const g=new THREE.Group(),L=M;
