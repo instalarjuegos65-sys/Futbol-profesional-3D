@@ -68,18 +68,20 @@ body.game #own{display:none}
 </script>
 <script>
 const D=1/60,HL=52.5,HW=34,GH=4,GHT=2.6,RB=.32;
+// [REALISMO] constantes: Magnus, arrastre del aire, fricción del césped, rebote
+const MAGK=.03,CDRAG=.0052,ROLLD=.62,ROLLC=.55,BOUNCE=.58,GRAV=22;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),$=id=>document.getElementById(id);
 const TEAMS=[["Real Madrid", "RMA", "#f4f4f4", "#f4f4f4", "#f4f4f4", "#1f2a44", "ES", 87, null, null], ["Barcelona", "BAR", "#a50044", "#1c2a6b", "#1c2a6b", "#f3d03e", "ES", 88, "s", "#004d98"], ["Atlético de Madrid", "ATM", "#cb3524", "#1b2a6b", "#cb3524", "#1b2a6b", "ES", 84, "s", "#ffffff"], ["Athletic Club", "ATH", "#e30613", "#111111", "#111111", "#1b1b1b", "ES", 77, "s", "#ffffff"], ["Alavés", "ALA", "#1d4fa3", "#1d4fa3", "#1d4fa3", "#f2f2f2", "ES", 70, "s", "#ffffff"], ["Celta de Vigo", "CEL", "#8ac3ee", "#8ac3ee", "#8ac3ee", "#1c2a6b", "ES", 74, null, null], ["Deportivo La Coruña", "DEP", "#1e4fa8", "#ffffff", "#1e4fa8", "#f2f2f2", "ES", 70, "s", "#ffffff"], ["Elche", "ELC", "#f5f5f5", "#0a7d3a", "#f5f5f5", "#0a7d3a", "ES", 66, null, null], ["Espanyol", "ESP", "#1c5bb0", "#ffffff", "#1c5bb0", "#f2f2f2", "ES", 69, "s", "#ffffff"], ["Getafe", "GET", "#0b3c8c", "#0b3c8c", "#0b3c8c", "#f2f2f2", "ES", 70, null, null], ["Levante", "LEV", "#a2143c", "#1c2a6b", "#1c2a6b", "#f2f2f2", "ES", 66, "s", "#1c5bb0"], ["Málaga", "MAL", "#2a8ad6", "#ffffff", "#2a8ad6", "#f2f2f2", "ES", 64, null, null], ["Osasuna", "OSA", "#d11024", "#0b1f3a", "#0b1f3a", "#0b1f3a", "ES", 70, null, null], ["Racing Santander", "RAC", "#0a7d3a", "#ffffff", "#0a7d3a", "#f2f2f2", "ES", 68, null, null], ["Rayo Vallecano", "RAY", "#f5f5f5", "#f5f5f5", "#f5f5f5", "#e30613", "ES", 70, null, null], ["Real Betis", "BET", "#0a8a3e", "#ffffff", "#0a8a3e", "#1c2a6b", "ES", 80, "s", "#ffffff"], ["Real Sociedad", "RSO", "#1d5db0", "#ffffff", "#1d5db0", "#f2f2f2", "ES", 78, "s", "#ffffff"], ["Sevilla", "SEV", "#f5f5f5", "#f5f5f5", "#f5f5f5", "#d6001c", "ES", 76, null, null], ["Valencia", "VAL", "#f5f5f5", "#111111", "#111111", "#f28c00", "ES", 72, null, null], ["Villarreal", "VIL", "#f6e000", "#f6e000", "#f6e000", "#0a3a7a", "ES", 76, null, null], ["Colo-Colo", "COL", "#f5f5f5", "#111111", "#111111", "#222222", "CL", 80, null, null], ["Universidad de Chile", "UCH", "#1c3f94", "#1c3f94", "#1c3f94", "#f5f5f5", "CL", 80, null, null], ["Universidad Católica", "UCA", "#f5f5f5", "#1c3f94", "#f5f5f5", "#1c3f94", "CL", 78, null, null], ["Everton de Viña", "EVE", "#f6d000", "#1c3f94", "#f6d000", "#1c3f94", "CL", 72, null, null], ["Coquimbo Unido", "COQ", "#f6d000", "#111111", "#f6d000", "#111111", "CL", 78, "s", "#111111"], ["Dep. Limache", "LIM", "#f6c800", "#111111", "#111111", "#111111", "CL", 70, null, null], ["Dep. La Serena", "SER", "#d40f1e", "#ffffff", "#d40f1e", "#f5f5f5", "CL", 68, null, null], ["Ñublense", "NUB", "#d4001c", "#ffffff", "#d4001c", "#f5f5f5", "CL", 68, null, null], ["Dep. Concepción", "CON", "#7b2cbf", "#ffffff", "#7b2cbf", "#f5f5f5", "CL", 66, null, null], ["Palestino", "PAL", "#f5f5f5", "#0a7d3a", "#d4001c", "#0a7d3a", "CL", 68, null, null], ["Huachipato", "HUA", "#1c3f94", "#111111", "#111111", "#f5f5f5", "CL", 66, "s", "#111111"], ["O'Higgins", "OHI", "#6cb4ee", "#6cb4ee", "#6cb4ee", "#f5f5f5", "CL", 70, null, null], ["Audax Italiano", "AUD", "#0a7d3a", "#ffffff", "#0a7d3a", "#f5f5f5", "CL", 66, null, null], ["Cobresal", "CBS", "#f58220", "#f58220", "#f58220", "#111111", "CL", 66, null, null], ["Cobreloa", "CBL", "#f58220", "#ffffff", "#f58220", "#f5f5f5", "CL", 66, null, null], ["San Luis de Quillota", "SLQ", "#f6d000", "#111111", "#f6d000", "#111111", "CL", 62, null, null], ["Man. City", "MCI", "#6cabdd", "#ffffff", "#6cabdd", "#1c2c5b", "EN", 90, null, null], ["Liverpool", "LIV", "#c8102e", "#c8102e", "#c8102e", "#f6eb61", "EN", 88, null, null], ["PSG", "PSG", "#0b2a5b", "#0b2a5b", "#0b2a5b", "#da291c", "XX", 88, null, null], ["Bayern", "BAY", "#dc052d", "#ffffff", "#dc052d", "#0066b2", "XX", 89, null, null], ["Juventus", "JUV", "#f2f2f2", "#111111", "#111111", "#111111", "XX", 82, "s", "#111111"], ["Arsenal", "ARS", "#ef0107", "#ffffff", "#ef0107", "#f6eb61", "EN", 84, null, null], ["Aston Villa", "AVL", "#670e36", "#ffffff", "#95bfe5", "#95bfe5", "EN", 79, null, null], ["Bournemouth", "BOU", "#da291c", "#111111", "#da291c", "#111111", "EN", 74, null, null], ["Brentford", "BRE", "#e30613", "#ffffff", "#e30613", "#111111", "EN", 75, "s", "#ffffff"], ["Brighton", "BHA", "#0057b8", "#ffffff", "#0057b8", "#f6eb61", "EN", 74, "s", "#ffffff"], ["Chelsea", "CHE", "#034694", "#034694", "#034694", "#f5f5f5", "EN", 82, null, null], ["Coventry City", "COV", "#59cbe8", "#59cbe8", "#59cbe8", "#111111", "EN", 68, null, null], ["Crystal Palace", "CRY", "#1b458f", "#c4122e", "#1b458f", "#f5f5f5", "EN", 75, "s", "#c4122e"], ["Everton", "EVT", "#003399", "#ffffff", "#003399", "#f6eb61", "EN", 74, null, null], ["Fulham", "FUL", "#f5f5f5", "#111111", "#f5f5f5", "#111111", "EN", 72, null, null], ["Hull City", "HUL", "#f5a12d", "#111111", "#f5a12d", "#111111", "EN", 66, null, null], ["Ipswich Town", "IPS", "#0044aa", "#ffffff", "#0044aa", "#f5f5f5", "EN", 66, null, null], ["Leeds United", "LEE", "#f5f5f5", "#f5f5f5", "#f5f5f5", "#1d428a", "EN", 72, null, null], ["Man. United", "MUN", "#da291c", "#ffffff", "#111111", "#f5f5f5", "EN", 82, null, null], ["Newcastle", "NEW", "#f5f5f5", "#111111", "#f5f5f5", "#1c2c5b", "EN", 79, "s", "#111111"], ["Nottingham Forest", "NFO", "#dd0000", "#ffffff", "#dd0000", "#1c2c5b", "EN", 73, null, null], ["Sunderland", "SUN", "#eb172b", "#ffffff", "#eb172b", "#111111", "EN", 70, "s", "#ffffff"], ["Tottenham", "TOT", "#f5f5f5", "#132257", "#f5f5f5", "#132257", "EN", 80, null, null], ["Argentina", "ARG", "#75aadb", "#111111", "#111111", "#ffffff", "XX", 88, "s", "#ffffff"], ["Brasil", "BRA", "#ffdf00", "#1a4fb5", "#ffffff", "#009c3b", "XX", 86, null, null], ["Boca Juniors", "BOC", "#0a2f6b", "#0a2f6b", "#0a2f6b", "#f5c400", "XX", 76, null, null], ["River Plate", "RIV", "#f5f5f5", "#111111", "#f5f5f5", "#e30613", "XX", 77, null, null]];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),cd=(a,b)=>{const p=hx(a),q=hx(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
 const kit=(t,aw)=>({n:t[0],ab:t[1],s:aw?t[5]:t[2],sh:t[3],so:t[4],c:t[5],lg:t[6],pat:aw?null:t[8],c2:t[9]});
 // ---------- escena ----------
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 document.body.insertBefore(renderer.domElement,document.body.firstChild);
-const scene=new THREE.Scene();scene.background=cvs(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1235');g.addColorStop(.5,'#27428f');g.addColorStop(1,'#d98a63');x.fillStyle=g;x.fillRect(0,0,w,h)});scene.fog=new THREE.Fog('#3a56a8',110,300);
+const scene=new THREE.Scene();scene.background=cvs(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#03071c');g.addColorStop(.5,'#0f2260');g.addColorStop(1,'#3a4f9a');x.fillStyle=g;x.fillRect(0,0,w,h)});scene.fog=new THREE.Fog('#18286a',110,300);
 const camera=new THREE.PerspectiveCamera(38,2,3,320),camT={x:0,z:0};
-scene.add(new THREE.HemisphereLight(0xdfe8ff,0x4f7a4f,.72));const dl=new THREE.DirectionalLight(0xfff0d8,.82);dl.position.set(30,60,25);scene.add(dl);scene.add(dl.target);
+scene.add(new THREE.HemisphereLight(0xaec4ff,0x2d5a3a,.58));const dl=new THREE.DirectionalLight(0xfff3dc,1.05);dl.position.set(30,60,25);scene.add(dl);scene.add(dl.target);
 dl.castShadow=true;{const sz=innerWidth>1000?2048:1024;dl.shadow.mapSize.set(sz,sz);const sc=dl.shadow.camera;sc.left=-34;sc.right=34;sc.top=30;sc.bottom=-30;sc.near=5;sc.far=140;dl.shadow.bias=-.0006;dl.shadow.normalBias=.03}
-const rl=new THREE.DirectionalLight(0xaec8ff,.22);rl.position.set(-25,30,-30);scene.add(rl);
+const rl=new THREE.DirectionalLight(0x8fb0ff,.38);rl.position.set(-25,30,-30);scene.add(rl);
 function drawBG(){const c=$('mbg'),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext('2d');
  let g=x.createRadialGradient(w*.62,h*.18,0,w*.62,h*.18,w*.95);g.addColorStop(0,'#2f6cf0');g.addColorStop(.3,'#143a98');g.addColorStop(.65,'#071b52');g.addColorStop(1,'#020817');x.fillStyle=g;x.fillRect(0,0,w,h);
  x.globalCompositeOperation='lighter';
@@ -97,6 +99,8 @@ const pt=cvs(2048,1326,(x,w,h)=>{const s=w/105;for(let i=0;i<20;i++){const gr=x.
  R(.1,.1,104.8,67.8);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke();C(52.5,9.15,0,7);
  [0,1].forEach(e=>{R(e?88.5:0,13.85,16.5,40.3);R(e?99.5:0,24.84,5.5,18.32);C(e?94:11,9.15,e?Math.PI-.93:-.93,e?Math.PI+.93:.93);x.beginPath();x.arc((e?94:11)*s,34*s,6,0,7);x.fill()});x.beginPath();x.arc(w/2,h/2,7,0,7);x.fill()});
 const pitch=new THREE.Mesh(new THREE.PlaneGeometry(105,68),new THREE.MeshLambertMaterial({map:pt}));pitch.rotation.x=-Math.PI/2;pitch.position.y=.01;pitch.receiveShadow=true;scene.add(pitch);
+// [REALISMO] viñeta nocturna: el centro queda iluminado por los focos y los bordes caen en penumbra
+{const vt=cvs(256,256,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,w*.18,w/2,h/2,w*.62);g.addColorStop(0,'rgba(0,10,40,0)');g.addColorStop(1,'rgba(0,10,40,.5)');x.fillStyle=g;x.fillRect(0,0,w,h)});const vg=new THREE.Mesh(new THREE.PlaneGeometry(110,74),new THREE.MeshBasicMaterial({map:vt,transparent:true,depthWrite:false}));vg.rotation.x=-Math.PI/2;vg.position.y=.02;scene.add(vg)}
 const out0=new THREE.Mesh(new THREE.PlaneGeometry(320,240),new THREE.MeshLambertMaterial({color:'#235f2c'}));out0.rotation.x=-Math.PI/2;scene.add(out0);
 const adT=cvs(2048,64,(x,w,h)=>{const C=['#1463ff','#ff2d4a','#ff7a00','#ffd400','#10c060','#9b3dff'],N=['FC FÚTBOL','PRO LEAGUE','¡GOL!','FÚTBOL 3D','CAMPEONES','SPORT'];for(let i=0;i<6;i++){x.fillStyle=C[i];x.fillRect(i*w/6,0,w/6,h);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText(N[i],(i+.5)*w/6,44)}});
 function box(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m}
@@ -147,7 +151,7 @@ function numMat(k,num,gk){const key=k.s+num+gk;if(!numC[key]){const col=gk?'#fff
 
 // ---------- materiales / geometrías compartidas (realismo) ----------
 const lmC={},M=c=>lmC[c]||(lmC[c]=new THREE.MeshLambertMaterial({color:c})),skC={},
- MSK=c=>skC[c]||(skC[c]=new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.14)})),
+ MSK=c=>skC[c]||(skC[c]=new THREE.MeshPhongMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.12),specular:0x6a6a6a,shininess:70})),
  PG={},pg=(k,f)=>PG[k]||(PG[k]=f()),
  cyG=(a,b,h,n)=>pg('c'+[a,b,h,n],()=>new THREE.CylinderGeometry(a,b,h,n||12)),
  spG=(r,n,m,a,b,c2,d)=>pg('s'+[r,n,m,a,b,c2,d],()=>a==null?new THREE.SphereGeometry(r,n||12,m||9):new THREE.SphereGeometry(r,n,m,0,6.3,b,c2)),
@@ -241,7 +245,7 @@ function mkMesh(k,gk,num){const g=new THREE.Group(),L=M;
   const hd2=add(spG(gk?.062:.046,10,8),gk?M('#f2f2f2'):SKM,0,-.295,0,el);hd2.scale.set(.9,1.3,.75);s.elbow=el;return s};
  g.armL=arm(-.235);g.armR=arm(.235);
  const hd=grp(0,.77,0,ch);g.head=hd;hd.scale.setScalar(1.12);
- const hh=add(spG(.115,24,18),new THREE.MeshLambertMaterial({map:faceTex(skin,hair,(rr(5)*3)|0,(rr(7)*4)|0),emissive:new THREE.Color(skin).multiplyScalar(.1)}),0,0,0,hd,true);hh.scale.set(.95,1.1,1);
+ const hh=add(spG(.115,24,18),new THREE.MeshPhongMaterial({map:faceTex(skin,hair,(rr(5)*3)|0,(rr(7)*4)|0),emissive:new THREE.Color(skin).multiplyScalar(.08),specular:0x4a4a4a,shininess:55}),0,0,0,hd,true);hh.scale.set(.95,1.1,1);
  [-1,1].forEach(q=>{const e=add(spG(.024,8,6),SKM,q*.108,-.004,-.004,hd);e.scale.set(.55,1,.8)});
  const ns=add(spG(.02,8,6),SKM,0,-.012,.112,hd);ns.scale.set(.9,1.1,1);
  const HM=M(hair);
@@ -354,8 +358,12 @@ document.body.appendChild(o);window.setP=v=>{paused=v;o.style.display=v?'flex':'
 const fxL=[];
 function fxHit(B,sh){const m=new THREE.Mesh(new THREE.RingGeometry(.25,.4,24),new THREE.MeshBasicMaterial({color:sh?0xffe14a:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));m.position.set(B.x,Math.max(B.y,.4),B.z);m.lookAt(camera.position);m.t=0;m.sh=sh;scene.add(m);fxL.push(m)}
 function fxStep(){for(let i=fxL.length-1;i>=0;i--){const m=fxL[i];m.t++;const L=m.sh?22:14,u=m.t/L;m.scale.setScalar(1+u*(m.sh?5:3));m.material.opacity=.9*(1-u);if(m.t>=L){scene.remove(m);m.geometry.dispose();m.material.dispose();fxL.splice(i,1)}}}
-function kick(p,vx,vy,vz,t){const B=S.ball;B.o=null;B.vx=vx;B.vy=vy;B.vz=vz;B.y=Math.max(B.y,.5);p.kt=t||'P';p.kick=t=='S'?20:13;p.st=20;S.last=p;fxHit(B,t=='S');if(t=='S')narr('tiro')}
-function shootAt(p,tz,pow,pw){const gx=p.side*HL,dx=gx-p.x,dz=tz-p.z,n=Math.hypot(dx,dz)||1,s=pow||27;kick(p,dx/n*s,pw==null?rnd(1.5,4):1+10*pw+rnd(-.3,.3),dz/n*s,'S')}
+function kick(p,vx,vy,vz,t){const B=S.ball;B.o=null;B.vx=vx;B.vy=vy;B.vz=vz;B.y=Math.max(B.y,.5);
+ // [REALISMO] giro del balón: efecto de topspin/backspin + curva lateral (Magnus)
+ {const h=Math.hypot(vx,vz)||1,hx=vx/h,hz=vz/h,ts=t=='S'?3.2:(vy>3?-1.6:.4);B.sx=hz*ts;B.sz=-hx*ts;B.sy=B.cv||0;B.cv=0}p.kt=t||'P';p.kick=t=='S'?20:13;p.st=20;S.last=p;fxHit(B,t=='S');if(t=='S')narr('tiro')}
+function shootAt(p,tz,pow,pw){const gx=p.side*HL,s=pow||27,cv=clamp(tz*.9,-3.6,3.6)*p.side*(.5+(pw==null?.5:pw)),tt=Math.abs(gx-p.x)/s;
+ tz+=Math.sign(tz)*.5*MAGK*Math.abs(cv)*s*tt*tt; // compensa la curva para que el tiro llegue a donde apuntas
+ const dx=gx-p.x,dz=tz-p.z,n=Math.hypot(dx,dz)||1;S.ball.cv=cv;kick(p,dx/n*s,pw==null?rnd(1.5,4):1+10*pw+rnd(-.3,.3),dz/n*s,'S')}
 function passTo(p,q,pw,lift){pw=pw==null?.4:pw;const dx=q.x+q.vx*.5-p.x,dz=q.z+q.vz*.5-p.z,n=Math.hypot(dx,dz)||1,s=clamp((9+n*.8)*(.75+.6*pw),9,30);kick(p,dx/n*s,lift?clamp((pw-.35)*13,0,8):0,dz/n*s,'P')}
 function bestPass(p,L,dirx,dirz,useDir){let q=null,bs=-1e9;for(const m of L){if(m==p)continue;const dx=m.x-p.x,dz=m.z-p.z,n=Math.hypot(dx,dz)||1;if(n<4)continue;
  const s=useDir?(dx*dirx+dz*dirz)/n*60-n*.6:p.side*dx*.5-n*.35+rnd(0,8);if(s>bs){bs=s;q=m}}return q}
@@ -382,6 +390,27 @@ function ai(p){const G=S,B=G.ball,sd=p.side,team=sd>0?G.A:G.B,opp=sd>0?G.B:G.A,o
  else{const ch=nearF(team,B.x,B.z);if(p==ch&&!own){tx=B.x-p.x;tz=B.z-p.z;const n=Math.hypot(tx,tz)||1;tx/=n;tz/=n;spd=5.9*df;if(B.o&&B.o.side!=sd&&n<2.6&&!p.sl&&Math.random()<.03){p.sl=24;p.a=Math.atan2(tx,tz)}}
   else{const px=own?sd*14:0;tx=(p.hx+px+B.x*.3-p.x)*.12;tz=(p.hz+B.z*.2-p.z)*.12}}
  return[tx,tz,spd]}
+// [REALISMO] física del balón: gravedad + arrastre cuadrático + fuerza de Magnus (a = k·(ω×v)) + fricción del césped
+function ballPhys(B){
+ if(B.sx===undefined){B.sx=B.sy=B.sz=0}
+ const air=B.y>RB+.05;
+ if(air){
+  const sp=Math.hypot(B.vx,B.vy,B.vz);
+  let ax=MAGK*(B.sy*B.vz-B.sz*B.vy),ay=MAGK*(B.sz*B.vx-B.sx*B.vz),az=MAGK*(B.sx*B.vy-B.sy*B.vx);
+  const am=Math.hypot(ax,ay,az);if(am>14){const k=14/am;ax*=k;ay*=k;az*=k}
+  ax-=CDRAG*sp*B.vx;ay-=CDRAG*sp*B.vy;az-=CDRAG*sp*B.vz;
+  B.vx+=ax*D;B.vy+=(ay-GRAV)*D;B.vz+=az*D;
+  const sd=1-.16*D;B.sx*=sd;B.sy*=sd;B.sz*=sd;
+ }else B.vy-=GRAV*D;
+ B.x+=B.vx*D;B.y+=B.vy*D;B.z+=B.vz*D;
+ if(B.y<RB){B.y=RB;
+  if(B.vy<-2){B.vy*=-BOUNCE;B.vx*=.88;B.vz*=.88;B.sx*=.6;B.sy*=.6;B.sz*=.6} // rebote: el césped frena y amortigua el giro
+  else B.vy=0}
+ if(B.y<=RB+.05&&B.vy<=.5){ // rodando sobre el césped
+  const s=Math.hypot(B.vx,B.vz);if(s>0){const n=Math.max(0,s*(1-ROLLD*D)-ROLLC*D)/s;B.vx*=n;B.vz*=n}
+  B.sy*=1-2.5*D;B.sx*=1-6*D;B.sz*=1-6*D}
+ if(Math.abs(B.z)>HW)outEv('side');else if(Math.abs(B.x)>HL){if(Math.abs(B.z)<GH&&B.y<GHT)goalEv(B.x>0?1:-1);else outEv('end')}
+}
 function step(){const G=S;if(!G)return;const B=G.ball;
  if(G.pause>0){G.pause--;if(G.celeb){B.x+=B.vx*D;B.z+=B.vz*D;B.vx*=.93;B.vz*=.93;B.x=clamp(B.x,-HL-2.3,HL+2.3)}if(!G.pause&&G.res){const f=G.res;G.res=null;f()}return}
  if(G.over)return;if(!G.train){G.t+=D;if(G.t>=G.len){finish();return}}
@@ -393,23 +422,31 @@ function step(){const G=S;if(!G)return;const B=G.ball;
   p.x=clamp(p.x+p.vx*D,-HL-2,HL+2);p.z=clamp(p.z+p.vz*D,-HW-1.5,HW+1.5);if(p.st>0)p.st--;if(p.kick>0)p.kick--;if(p.prot>0)p.prot--;
   const o=B.o;if(o&&o!=p&&o.side!=p.side&&!o.gk&&!p.st&&!p.sp&&!o.prot&&Math.hypot(o.x-p.x,o.z-p.z)<1.4&&(p.sl>0||Math.random()<(p==G.cur&&hold.Y?.07:.02*(p.side<0?G.diff:1)))){B.o=p;o.st=30;o.sp=20;p.prot=20;G.last=p;if(p.side>0)G.cur=p}
   else if(!B.o&&!p.st&&!p.gk&&Math.hypot(B.x-p.x,B.z-p.z)<1.15&&B.y<1.1&&Math.hypot(B.vx,B.vz)<24){B.o=p;p.prot=18;G.last=p;if(p.side>0)G.cur=p}}
- if(B.o){const o=B.o;B.x=o.x+Math.sin(o.a)*.8;B.z=o.z+Math.cos(o.a)*.8;B.y=RB;B.vx=o.vx;B.vz=o.vz;B.vy=0}
- else{B.x+=B.vx*D;B.z+=B.vz*D;B.y+=B.vy*D;B.vy-=22*D;if(B.y<RB){B.y=RB;if(Math.abs(B.vy)>2)B.vy*=-.55;else B.vy=0}
-  const f=B.y>RB+.05?.998:.988;B.vx*=f;B.vz*=f;
-  if(Math.abs(B.z)>HW)outEv('side');else if(Math.abs(B.x)>HL){if(Math.abs(B.z)<GH&&B.y<GHT)goalEv(B.x>0?1:-1);else outEv('end')}}}
+ if(B.o){const o=B.o;B.x=o.x+Math.sin(o.a)*.8;B.z=o.z+Math.cos(o.a)*.8;B.y=RB;B.vx=o.vx;B.vz=o.vz;B.vy=0;B.sx=B.sy=B.sz=0}
+ else{ballPhys(B);
+}}
 function finish(){const G=S;G.over=true;narr('fin');const r=G.sa>G.sb?'¡GANASTE!':G.sa<G.sb?'PERDISTE':'EMPATE';let t=r+' '+G.sa+' - '+G.sb;
  if(mode=='career'){career.pts+=G.sa>G.sb?3:G.sa==G.sb?1:0;career.r++;t+='\nPuntos: '+career.pts;if(career.r>=5){t+=' · Fin de temporada';career=null;localStorage.removeItem('fcCareer')}else saveC()}
  if(mode=='liga'||mode=='copa')t+=compAfter(G.sa,G.sb);msg(t,0);$('msg').style.whiteSpace='pre';setTimeout(()=>{clearMatch();msg('');$('msg').style.whiteSpace='';show('menu')},mode=='liga'||mode=='copa'?5200:3800)}
 // ---------- dibujo ----------
-let camH=0;
+let camH=0,camZm=0,camFov=38,camTT=0;
 function sync(){fxStep();const G=S;if(!G)return;const B=G.ball;
  for(const p of G.all){const m=p.m,sl=p.sl>0;m.position.set(p.x,sl?.2:0,p.z);m.rotation.y=p.a;m.rotation.x=sl?-1.25:0;const sp=Math.hypot(p.vx,p.vz);p.ph+=sp*D*1.9;pose(p,sp,sl);if(!sl&&!G.celeb)m.position.y+=Math.abs(Math.sin(p.ph))*.05*Math.min(sp/6.5,1);p.sh.position.set(p.x,.03,p.z);
   p.nm.position.set(p.x,sl?1.5:2.55,p.z);const hi=p==G.cur;if(p.hi!==hi){p.hi=hi;p.nm.material.map=hi?p.nH:p.nT;p.nm.material.needsUpdate=true;p.nm.scale.set(hi?2.9:2.5,hi?.725:.625,1)}}
- ballM.position.set(B.x,B.y,B.z);const sp=Math.hypot(B.vx,B.vz);if(sp>.1)ballM.rotateOnWorldAxis(new THREE.Vector3(B.vz,0,-B.vx).normalize(),sp*D/RB);
+ ballM.position.set(B.x,B.y,B.z);const sp=Math.hypot(B.vx,B.vz),sm=Math.hypot(B.sx||0,B.sy||0,B.sz||0);if(B.y>RB+.08&&sm>.3)ballM.rotateOnWorldAxis(new THREE.Vector3(B.sx,B.sy,B.sz).normalize(),sm*D*2.4);else if(sp>.1)ballM.rotateOnWorldAxis(new THREE.Vector3(B.vz,0,-B.vx).normalize(),sp*D/RB);
  ballSh.position.set(B.x,.03,B.z);ballSh.scale.setScalar(.45/(1+(B.y-RB)*.25));
  const c=G.cur;arrow.visible=ring.visible=!!c;lbl.visible=false;if(c){const bob=Math.sin(performance.now()*.006)*.15;arrow.position.set(c.x,3.75+bob,c.z);ring.position.set(c.x,.05,c.z)}
  hring.visible=!!(B.o&&B.o!=c);if(hring.visible)hring.position.set(B.o.x,.06,B.o.z);
- camT.x+=(clamp(B.x+B.vx*.55,-HL+16,HL-16)-camT.x)*.06;camT.z+=(clamp(B.z*.6,-15,15)-camT.z)*.06;camH+=(Math.min(B.y-RB,6)-camH)*.08;const fz=flipV?-1:1;camera.position.set(camT.x,12.5+camH*.25,camT.z+23*fz);camera.lookAt(camT.x,.6+camH*.35,camT.z+fz);camera.updateMatrixWorld();dl.position.set(camT.x+30,60,camT.z+25);dl.target.position.set(camT.x,0,camT.z);dl.target.updateMatrixWorld();const pb=$('pbar');
+ // [REALISMO] cámara TV: seguimiento con ligero retraso (suavizado exponencial), anticipación y zoom en ataque/gol
+ camTT+=D;const fz=flipV?-1:1;let ctx=B.x+B.vx*.55,ctz=B.z*.6,zT=0,kf=2.8,xl=HL-16;
+ if(G.celeb){const cp=G.cp||{x:B.x,z:B.z};ctx=cp.x;ctz=cp.z*.8;zT=1;kf=3.6;xl=HL-6}
+ else if(Math.abs(B.x)>HL-24){zT=.4+(!B.o&&Math.hypot(B.vx,B.vy,B.vz)>16?.4:0)}
+ const ka=1-Math.exp(-kf*D);camT.x+=(clamp(ctx,-xl,xl)-camT.x)*ka;camT.z+=(clamp(ctz,-15,15)-camT.z)*ka;
+ camH+=(Math.min(B.y-RB,6)-camH)*.08;camZm+=(zT-camZm)*(1-Math.exp(-2.2*D));
+ const sway=Math.sin(camTT*.9)*.06*(1-camZm*.5);
+ camera.position.set(camT.x+sway,12.5-6.5*camZm+camH*.25,camT.z+(23-11*camZm)*fz);
+ const nf=38-9*camZm;if(Math.abs(nf-camFov)>.02){camFov=nf;camera.fov=nf;camera.updateProjectionMatrix()}
+ camera.lookAt(camT.x,.6+camH*.35+camZm*.9,camT.z+fz);camera.updateMatrixWorld();dl.position.set(camT.x+30,60,camT.z+25);dl.target.position.set(camT.x,0,camT.z);dl.target.updateMatrixWorld();const pb=$('pbar');
  if(c&&(hold.P||hold.S)&&B.o==c){const v=new THREE.Vector3(c.x,0,c.z).project(camera);pb.style.display='block';pb.style.left=((v.x*.5+.5)*innerWidth)+'px';pb.style.top=((-v.y*.5+.5)*innerHeight+12)+'px';pb.firstChild.style.width=((hold.P?chg.P:chg.S)*100)+'%';pb.firstChild.style.background=hold.P?'#ffd400':'#ff3b3b'}else pb.style.display='none'}
 let lastH='';
 function hud(){const G=S;if(!G)return;const s=G.train?0:Math.floor(G.t/G.len*5400),c=G.train?'ENTRENA':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),h=G.sa+'|'+G.sb+'|'+c+(G.ball.o&&G.ball.o.side>0);
